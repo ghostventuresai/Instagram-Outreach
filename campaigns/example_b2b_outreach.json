@@ -1,0 +1,50 @@
+{
+  "campaign_id": "example_b2b_outreach",
+  "campaign_name": "B2B Partnership Outreach",
+  "description": "Professional outreach campaign for B2B partnerships and collaborations",
+  "created_at": "2024-01-01T00:00:00.000000Z",
+  "updated_at": "2024-01-01T00:00:00.000000Z",
+  "active": true,
+  "messages": [
+    {
+      "body": "Hi {{name}}, I came across {{company}} and was impressed by your work in {{industry}}. We're helping similar businesses increase their Instagram engagement by 40%. Would love to share how we could help {{company}} achieve similar results.",
+      "delay_after_previous": 0,
+      "message_id": "msg_1",
+      "message_type": "intro",
+      "sequence_number": 1,
+      "subject": "Partnership Opportunity"
+    },
+    {
+      "body": "Hi {{name}}, I wanted to follow up on my previous message. We recently helped a company similar to {{company}} triple their Instagram reach in just 2 months. I'd love to show you the case study if you're interested.",
+      "delay_after_previous": 72,
+      "message_id": "msg_2",
+      "message_type": "follow_up",
+      "sequence_number": 2,
+      "subject": "Quick Follow-up"
+    },
+    {
+      "body": "{{name}}, I understand you're busy running {{company}}. If Instagram growth isn't a priority right now, no worries! If things change, I'm always happy to share insights. Best of luck with everything!",
+      "delay_after_previous": 168,
+      "message_id": "msg_3",
+      "message_type": "follow_up",
+      "sequence_number": 3,
+      "subject": "Final Check-in"
+    }
+  ],
+  "variables": [
+    "name",
+    "company",
+    "industry"
+  ],
+  "rate_limits": {
+    "dm_per_hour": 20,
+    "dm_per_day": 100,
+    "delay_min": 120,
+    "delay_max": 300
+  },
+  "stats": {
+    "total_sent": 0,
+    "total_success": 0,
+    "total_failed": 0
+  }
+}

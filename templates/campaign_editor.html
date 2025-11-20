@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Editor - Instagram Outreach</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .editor-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group .small-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .messages-container {
+            margin-top: 20px;
+        }
+
+        .message-card {
+            background: #f8f9fa;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .message-number {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .message-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .message-type-badge.intro {
+            background: #667eea;
+            color: white;
+        }
+
+        .message-type-badge.follow_up {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .variable-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .variable-tag {
+            background: #e8f4f8;
+            color: #2980b9;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .add-message-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ecf0f1;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            color: #7f8c8d;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-message-btn:hover {
+            background: #e0e0e0;
+            border-color: #95a5a6;
+            color: #2c3e50;
+        }
+
+        .rate-limits-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .error-message,
+        .success-message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .success-message {
+            background: #27ae60;
+            color: white;
+        }
+
+        .error-message.active,
+        .success-message.active {
+            display: block;
+        }
+
+        .detected-variables {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .detected-variables h4 {
+            color: #2980b9;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .char-count.warning {
+            color: #e67e22;
+        }
+
+        .char-count.error {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="pageTitle">New Campaign</h1>
+            <div class="header-actions">
+                <a href="/campaigns" class="btn btn-secondary">← Back to Campaigns</a>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <form class="editor-form" id="campaignForm">
+            <!-- Basic Information -->
+            <div class="form-section">
+                <div class="section-title">Basic Information</div>
+
+                <div class="form-group">
+                    <label for="campaignName">Campaign Name *</label>
+                    <input type="text" id="campaignName" required maxlength="100">
+                    <div class="small-text">Give your campaign a descriptive name</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="3" maxlength="500"></textarea>
+                    <div class="small-text">Optional: Describe the purpose or target audience of this campaign</div>
+                </div>
+            </div>
+
+            <!-- Detected Variables -->
+            <div class="detected-variables" id="detectedVariables" style="display: none;">
+                <h4>Detected Variables</h4>
+                <div class="variable-tags" id="variablesList"></div>
+                <div class="small-text" style="margin-top: 10px;">Make sure your CSV/Google Sheet has columns matching these variable names</div>
+            </div>
+
+            <!-- Messages -->
+            <div class="form-section">
+                <div class="section-title">Message Sequence</div>
+
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Message cards will be added here -->
+                </div>
+
+                <button type="button" class="add-message-btn" id="addMessageBtn">
+                    + Add Message (Max 10)
+                </button>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success" id="saveBtn">
+                    <span id="saveBtnText">Save Campaign</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='/campaigns'">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let campaignId = null;
+        let messages = [];
+        let isEditMode = false;
+
+        // Check if editing existing campaign
+        const urlParams = new URLSearchParams(window.location.search);
+        const editCampaignId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (editCampaignId) {
+                isEditMode = true;
+                campaignId = editCampaignId;
+                loadCampaign(editCampaignId);
+            } else {
+                // New campaign - add first message
+                addMessage();
+            }
+
+            // Set up event listeners
+            document.getElementById('addMessageBtn').addEventListener('click', addMessage);
+            document.getElementById('campaignForm').addEventListener('submit', handleSubmit);
+
+            // Update variables when messages change
+            document.getElementById('messagesContainer').addEventListener('input', updateDetectedVariables);
+        });
+
+        async function loadCampaign(id) {
+            try {
+                const response = await fetch(`/api/campaigns/${id}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const campaign = data.campaign;
+
+                    // Update page title
+                    document.getElementById('pageTitle').textContent = 'Edit Campaign';
+                    document.getElementById('saveBtnText').textContent = 'Update Campaign';
+
+                    // Populate form
+                    document.getElementById('campaignName').value = campaign.campaign_name;
+                    document.getElementById('description').value = campaign.description || '';
+
+                    // Load messages
+                    messages = campaign.messages || [];
+                    renderMessages();
+                    updateDetectedVariables();
+                } else {
+                    showError('Failed to load campaign: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                showError('Error loading campaign: ' + error.message);
+            }
+        }
+
+        function addMessage() {
+            if (messages.length >= 10) {
+                showError('Maximum 10 messages per campaign');
+                return;
+            }
+
+            const message = {
+                message_id: `msg_${messages.length + 1}`,
+                sequence_number: messages.length + 1,
+                message_type: messages.length === 0 ? 'intro' : 'follow_up',
+                subject: '',
+                body: ''
+            };
+
+            messages.push(message);
+            renderMessages();
+            updateDetectedVariables();
+
+            // Update add button
+            updateAddButton();
+        }
+
+        function removeMessage(index) {
+            if (messages.length === 1) {
+                showError('Campaign must have at least 1 message');
+                return;
+            }
+
+            if (confirm('Are you sure you want to remove this message?')) {
+                messages.splice(index, 1);
+
+                // Re-number messages
+                messages.forEach((msg, i) => {
+                    msg.sequence_number = i + 1;
+                    msg.message_id = `msg_${i + 1}`;
+                    msg.message_type = i === 0 ? 'intro' : 'follow_up';
+                });
+
+                renderMessages();
+                updateDetectedVariables();
+                updateAddButton();
+            }
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = messages.map((msg, index) => createMessageCard(msg, index)).join('');
+
+            // Add event listeners for inputs
+            messages.forEach((msg, index) => {
+                document.getElementById(`body_${index}`).addEventListener('input', (e) => {
+                    messages[index].body = e.target.value;
+                    updateCharCount(index);
+                });
+
+                updateCharCount(index);
+            });
+        }
+
+        function createMessageCard(msg, index) {
+            const charCount = msg.body.length;
+            const charClass = charCount > 900 ? 'error' : (charCount > 800 ? 'warning' : '');
+
+            return `
+                <div class="message-card">
+                    <div class="message-header">
+                        <div>
+                            <span class="message-number">Message ${index + 1}</span>
+                            <span class="message-type-badge ${msg.message_type}">${msg.message_type === 'intro' ? 'Initial' : 'Follow-up'}</span>
+                        </div>
+                        <div class="message-actions">
+                            ${messages.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removeMessage(${index})">Remove</button>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="body_${index}">Message Body *</label>
+                        <textarea id="body_${index}" rows="4" required maxlength="1000">${escapeHtml(msg.body)}</textarea>
+                        <div class="char-count ${charClass}" id="charCount_${index}">
+                            ${charCount} / 1000 characters
+                        </div>
+                        <div class="small-text">Use %VariableName% for personalization (e.g., %Name%, %Location%)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateCharCount(index) {
+            const body = messages[index].body;
+            const charCount = body.length;
+            const charCountEl = document.getElementById(`charCount_${index}`);
+
+            charCountEl.textContent = `${charCount} / 1000 characters`;
+            charCountEl.className = 'char-count';
+
+            if (charCount > 900) {
+                charCountEl.classList.add('error');
+            } else if (charCount > 800) {
+                charCountEl.classList.add('warning');
+            }
+        }
+
+        function updateAddButton() {
+            const btn = document.getElementById('addMessageBtn');
+            if (messages.length >= 10) {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            }
+        }
+
+        function updateDetectedVariables() {
+            const allVars = new Set();
+
+            messages.forEach(msg => {
+                const vars = detectVariables(msg.body);
+                vars.forEach(v => allVars.add(v));
+            });
+
+            const varsArray = Array.from(allVars);
+            const container = document.getElementById('detectedVariables');
+            const varsList = document.getElementById('variablesList');
+
+            if (varsArray.length > 0) {
+                container.style.display = 'block';
+                varsList.innerHTML = varsArray.map(v => `<span class="variable-tag">%${v}%</span>`).join('');
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function detectVariables(text) {
+            const pattern = /%([a-zA-Z0-9_]+)%/g;
+            const matches = [];
+            let match;
+
+            while ((match = pattern.exec(text)) !== null) {
+                matches.push(match[1]);
+            }
+
+            return [...new Set(matches)];
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+
+            // Validation
+            const campaignName = document.getElementById('campaignName').value.trim();
+            if (!campaignName) {
+                showError('Campaign name is required');
+                return;
+            }
+
+            if (messages.length === 0) {
+                showError('Campaign must have at least 1 message');
+                return;
+            }
+
+            // Check all messages have body
+            for (let i = 0; i < messages.length; i++) {
+                if (!messages[i].body.trim()) {
+                    showError(`Message ${i + 1} body is required`);
+                    return;
+                }
+            }
+
+            // Prepare data
+            const campaignData = {
+                campaign_name: campaignName,
+                description: document.getElementById('description').value.trim(),
+                messages: messages
+            };
+
+            // Disable save button
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            document.getElementById('saveBtnText').textContent = isEditMode ? 'Updating...' : 'Saving...';
+
+            try {
+                let response;
+
+                if (isEditMode) {
+                    // Update existing campaign
+                    response = await fetch(`/api/campaigns/${campaignId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(campaignData)
+                    });
+                } else {
+                    // Create new campaign
+                    response = await fetch('/api/campaigns', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(campaignData)
+                    });
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showSuccess(isEditMode ? 'Campaign updated successfully!' : 'Campaign created successfully!');
+                    setTimeout(() => {
+                        window.location.href = '/campaigns';
+                    }, 1500);
+                } else {
+                    showError('Failed to save campaign: ' + (data.error || 'Unknown error'));
+                    saveBtn.disabled = false;
+                    document.getElementById('saveBtnText').textContent = isEditMode ? 'Update Campaign' : 'Save Campaign';
+                }
+            } catch (error) {
+                showError('Error saving campaign: ' + error.message);
+                saveBtn.disabled = false;
+                document.getElementById('saveBtnText').textContent = isEditMode ? 'Update Campaign' : 'Save Campaign';
+            }
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => {
+                errorDiv.classList.remove('active');
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.classList.add('active');
+
+            setTimeout(() => {
+                successDiv.classList.remove('active');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

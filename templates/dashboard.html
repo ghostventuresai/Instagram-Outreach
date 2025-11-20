@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Message Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            color: #333;
+        }
+
+        .summary {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-item.not-seen {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .summary-item.seen {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .summary-item.replied {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .summary-item .count {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.not-seen {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.seen {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.replied {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .reply-text {
+            font-style: italic;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-button {
+            background: white;
+            color: #667eea;
+            border: 2px solid white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-button:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Instagram Message Tracker</h1>
+            <p>Track your Instagram DM outreach - See who's seen and replied</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/campaigns" class="nav-button">📋 Campaign Manager</a>
+            <a href="/outreach" class="nav-button">🚀 Outreach Tool</a>
+        </div>
+
+        <div class="card">
+            <form id="trackingForm">
+                <div class="form-group">
+                    <label for="username">Instagram Username</label>
+                    <input type="text" id="username" name="username" required placeholder="your_username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Instagram Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Your password">
+                </div>
+
+                <div class="form-group">
+                    <label for="twofa_code">2FA Code (Optional)</label>
+                    <input type="text" id="twofa_code" name="twofa_code" placeholder="Enter 6-digit code if you have 2FA enabled">
+                    <div class="small-text">If your account has 2-factor authentication enabled, enter the 6-digit code from your authenticator app</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputMethod">Input Method</label>
+                    <select id="inputMethod" name="inputMethod" onchange="toggleInputMethod()">
+                        <option value="file">Upload CSV/Excel File</option>
+                        <option value="manual">Manual Entry (comma-separated)</option>
+                        <option value="sheets">Google Sheets URL</option>
+                        <option value="gdrive">Browse Google Drive</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="fileInputGroup">
+                    <label for="file">Upload File (CSV or Excel)</label>
+                    <input type="file" id="file" name="file" accept=".csv,.xlsx,.xls">
+                    <div class="small-text">Upload a CSV or Excel file with an "instagram" column containing usernames (supports @username or instagram.com/username)</div>
+                </div>
+
+                <div class="form-group" id="manualInputGroup" style="display: none;">
+                    <label for="target_usernames">Target Usernames (comma-separated)</label>
+                    <input type="text" id="target_usernames" name="target_usernames"
+                           placeholder="user1, user2, user3">
+                    <div class="small-text">Separate multiple usernames with commas. Supports @username or instagram.com/username</div>
+                </div>
+
+                <div class="form-group" id="sheetsInputGroup" style="display: none;">
+                    <label for="sheet_url">Google Sheets URL</label>
+                    <input type="text" id="sheet_url" name="sheet_url"
+                           placeholder="https://docs.google.com/spreadsheets/d/...">
+                    <div class="small-text">Paste the full Google Sheets URL. Sheet must have an "instagram" column and be shared with the service account</div>
+                </div>
+
+                <div class="form-group" id="gdriveInputGroup" style="display: none;">
+                    <label>Browse Google Drive</label>
+
+                    <div class="gdrive-browser">
+                        <div class="form-group">
+                            <label for="folderSelect">Select Folder</label>
+                            <select id="folderSelect" onchange="loadGDriveFiles()">
+                                <option value="">Loading folders...</option>
+                            </select>
+                            <div class="small-text">Choose a folder to browse files</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fileSelect">Select File</label>
+                            <select id="fileSelect" onchange="selectGDriveFile()">
+                                <option value="">First select a folder</option>
+                            </select>
+                            <div class="small-text">Select a CSV, Excel, or Google Sheets file</div>
+                        </div>
+
+                        <div id="selectedFileInfo" style="display: none; padding: 10px; background: #f0f0f0; border-radius: 5px; margin-top: 10px;">
+                            <strong>Selected:</strong> <span id="selectedFileName"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">Track Messages</button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Tracking messages... This may take a moment.</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="card results" id="results">
+            <div class="results-header">
+                <h2>Tracking Results</h2>
+                <button id="exportBtn" onclick="exportCSV()" style="width: auto;">Export CSV</button>
+            </div>
+
+            <div class="summary" id="summary"></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Status</th>
+                        <th>Timestamp</th>
+                        <th>Reply Preview</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let selectedGDriveFileId = null;
+
+        async function loadGDriveFolders() {
+            const folderSelect = document.getElementById('folderSelect');
+            const fileSelect = document.getElementById('fileSelect');
+
+            try {
+                folderSelect.innerHTML = '<option value="">Loading folders...</option>';
+                fileSelect.innerHTML = '<option value="">First select a folder</option>';
+
+                const response = await fetch('/api/gdrive/folders');
+                const data = await response.json();
+
+                if (data.success) {
+                    const folders = data.folders;
+
+                    if (folders.length === 0) {
+                        folderSelect.innerHTML = '<option value="">No folders found (showing all files)</option><option value="">All Files</option>';
+                    } else {
+                        folderSelect.innerHTML = '<option value="">All Files</option>';
+                        folders.forEach(folder => {
+                            const option = document.createElement('option');
+                            option.value = folder.id;
+                            option.textContent = folder.name;
+                            folderSelect.appendChild(option);
+                        });
+                    }
+
+                    // Automatically load files from root
+                    loadGDriveFiles();
+                } else {
+                    folderSelect.innerHTML = '<option value="">Error loading folders</option>';
+                    showError('Failed to load Google Drive folders: ' + data.error);
+                }
+            } catch (error) {
+                folderSelect.innerHTML = '<option value="">Error loading folders</option>';
+                showError('Error loading folders: ' + error.message);
+            }
+        }
+
+        async function loadGDriveFiles() {
+            const folderSelect = document.getElementById('folderSelect');
+            const fileSelect = document.getElementById('fileSelect');
+            const folderId = folderSelect.value;
+
+            try {
+                fileSelect.innerHTML = '<option value="">Loading files...</option>';
+
+                const url = folderId ? `/api/gdrive/files?folder_id=${folderId}` : '/api/gdrive/files';
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    const files = data.files;
+
+                    if (files.length === 0) {
+                        fileSelect.innerHTML = '<option value="">No files found</option>';
+                    } else {
+                        fileSelect.innerHTML = '<option value="">Select a file...</option>';
+                        files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file.id;
+
+                            // Add file type indicator
+                            let typeIndicator = '';
+                            if (file.mimeType === 'application/vnd.google-apps.spreadsheet') {
+                                typeIndicator = '📊 ';
+                            } else if (file.mimeType === 'text/csv') {
+                                typeIndicator = '📄 ';
+                            } else {
+                                typeIndicator = '📑 ';
+                            }
+
+                            option.textContent = typeIndicator + file.name;
+                            fileSelect.appendChild(option);
+                        });
+                    }
+
+                    // Reset selected file
+                    selectedGDriveFileId = null;
+                    document.getElementById('selectedFileInfo').style.display = 'none';
+                } else {
+                    fileSelect.innerHTML = '<option value="">Error loading files</option>';
+                    showError('Failed to load files: ' + data.error);
+                }
+            } catch (error) {
+                fileSelect.innerHTML = '<option value="">Error loading files</option>';
+                showError('Error loading files: ' + error.message);
+            }
+        }
+
+        async function selectGDriveFile() {
+            const fileSelect = document.getElementById('fileSelect');
+            const fileId = fileSelect.value;
+            const fileName = fileSelect.options[fileSelect.selectedIndex].text;
+
+            if (!fileId) {
+                selectedGDriveFileId = null;
+                document.getElementById('selectedFileInfo').style.display = 'none';
+                return;
+            }
+
+            selectedGDriveFileId = fileId;
+            document.getElementById('selectedFileName').textContent = fileName;
+            document.getElementById('selectedFileInfo').style.display = 'block';
+        }
+
+        function toggleInputMethod() {
+            const method = document.getElementById('inputMethod').value;
+            const fileGroup = document.getElementById('fileInputGroup');
+            const manualGroup = document.getElementById('manualInputGroup');
+            const sheetsGroup = document.getElementById('sheetsInputGroup');
+            const gdriveGroup = document.getElementById('gdriveInputGroup');
+            const fileInput = document.getElementById('file');
+            const textInput = document.getElementById('target_usernames');
+            const sheetsInput = document.getElementById('sheet_url');
+
+            if (method === 'file') {
+                fileGroup.style.display = 'block';
+                manualGroup.style.display = 'none';
+                sheetsGroup.style.display = 'none';
+                gdriveGroup.style.display = 'none';
+                fileInput.required = true;
+                textInput.required = false;
+                sheetsInput.required = false;
+            } else if (method === 'manual') {
+                fileGroup.style.display = 'none';
+                manualGroup.style.display = 'block';
+                sheetsGroup.style.display = 'none';
+                gdriveGroup.style.display = 'none';
+                fileInput.required = false;
+                textInput.required = true;
+                sheetsInput.required = false;
+            } else if (method === 'sheets') {
+                fileGroup.style.display = 'none';
+                manualGroup.style.display = 'none';
+                sheetsGroup.style.display = 'block';
+                gdriveGroup.style.display = 'none';
+                fileInput.required = false;
+                textInput.required = false;
+                sheetsInput.required = true;
+            } else if (method === 'gdrive') {
+                fileGroup.style.display = 'none';
+                manualGroup.style.display = 'none';
+                sheetsGroup.style.display = 'none';
+                gdriveGroup.style.display = 'block';
+                fileInput.required = false;
+                textInput.required = false;
+                sheetsInput.required = false;
+                // Load folders when showing gdrive browser
+                loadGDriveFolders();
+            }
+        }
+
+        document.getElementById('trackingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // Hide previous results and errors
+            results.classList.remove('active');
+            errorMessage.classList.remove('active');
+
+            // Show loading
+            submitBtn.disabled = true;
+            exportBtn.disabled = true;
+            loading.classList.add('active');
+
+            const inputMethod = document.getElementById('inputMethod').value;
+
+            try {
+                let response;
+
+                if (inputMethod === 'file') {
+                    // FormData for file upload
+                    const formData = new FormData();
+                    formData.append('username', document.getElementById('username').value);
+                    formData.append('password', document.getElementById('password').value);
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        formData.append('twofa_code', twofaCode);
+                    }
+                    formData.append('file', document.getElementById('file').files[0]);
+
+                    response = await fetch('/track', {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else if (inputMethod === 'manual') {
+                    // JSON for manual entry
+                    const jsonData = {
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                        target_usernames: document.getElementById('target_usernames').value
+                    };
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        jsonData.twofa_code = twofaCode;
+                    }
+
+                    response = await fetch('/track', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(jsonData)
+                    });
+                } else if (inputMethod === 'sheets') {
+                    // JSON for Google Sheets
+                    const jsonData = {
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                        sheet_url: document.getElementById('sheet_url').value
+                    };
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        jsonData.twofa_code = twofaCode;
+                    }
+
+                    response = await fetch('/track', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(jsonData)
+                    });
+                } else if (inputMethod === 'gdrive') {
+                    // Pass file_id directly - backend will handle all file types
+                    if (!selectedGDriveFileId) {
+                        throw new Error('Please select a file from Google Drive');
+                    }
+
+                    const jsonData = {
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                        sheet_url: selectedGDriveFileId
+                    };
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        jsonData.twofa_code = twofaCode;
+                    }
+
+                    response = await fetch('/track', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(jsonData)
+                    });
+                }
+
+                const data = await response.json();
+
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+
+                // Debug: Log the response data
+                console.log('Server response:', data);
+
+                if (data.success) {
+                    // Check if results array exists and is not empty
+                    if (data.results && Array.isArray(data.results)) {
+                        displayResults(data.results);
+                        exportBtn.disabled = false;
+                    } else {
+                        errorMessage.textContent = 'Error: No results returned from server';
+                        errorMessage.classList.add('active');
+                        exportBtn.disabled = true;
+                    }
+                } else {
+                    errorMessage.textContent = 'Error: ' + (data.error || 'Unknown error');
+                    errorMessage.classList.add('active');
+                    exportBtn.disabled = true;
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+                errorMessage.textContent = 'Network error: ' + error.message;
+                errorMessage.classList.add('active');
+                document.getElementById('exportBtn').disabled = true;
+            }
+        });
+
+        async function exportCSV() {
+            const exportBtn = document.getElementById('exportBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const inputMethod = document.getElementById('inputMethod').value;
+            errorMessage.classList.remove('active');
+            exportBtn.disabled = true;
+
+            try {
+                let response;
+                if (inputMethod === 'file') {
+                    const fileEl = document.getElementById('file');
+                    if (!fileEl.files[0]) {
+                        errorMessage.textContent = 'Please choose a file before exporting.';
+                        errorMessage.classList.add('active');
+                        exportBtn.disabled = false;
+                        return;
+                    }
+                    const formData = new FormData();
+                    formData.append('username', document.getElementById('username').value);
+                    formData.append('password', document.getElementById('password').value);
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        formData.append('twofa_code', twofaCode);
+                    }
+                    formData.append('file', fileEl.files[0]);
+                    response = await fetch('/export', { method: 'POST', body: formData });
+                } else if (inputMethod === 'manual') {
+                    const jsonData = {
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                        target_usernames: document.getElementById('target_usernames').value
+                    };
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        jsonData.twofa_code = twofaCode;
+                    }
+                    response = await fetch('/export', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(jsonData)
+                    });
+                } else if (inputMethod === 'sheets') {
+                    const jsonData = {
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                        sheet_url: document.getElementById('sheet_url').value
+                    };
+                    const twofaCode = document.getElementById('twofa_code').value;
+                    if (twofaCode) {
+                        jsonData.twofa_code = twofaCode;
+                    }
+                    response = await fetch('/export', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(jsonData)
+                    });
+                }
+
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(text || 'Failed to export.');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+
+                // Try to extract filename from header
+                const disposition = response.headers.get('Content-Disposition') || '';
+                let filename = 'instagram_tracking.csv';
+                const match = /filename="?([^";]+)"?/i.exec(disposition);
+                if (match && match[1]) filename = match[1];
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                errorMessage.textContent = 'Export error: ' + err.message;
+                errorMessage.classList.add('active');
+            } finally {
+                exportBtn.disabled = false;
+            }
+        }
+
+        function displayResults(resultsData) {
+            const resultsTable = document.getElementById('resultsTable');
+            const summary = document.getElementById('summary');
+            const results = document.getElementById('results');
+
+            // Clear previous results
+            resultsTable.innerHTML = '';
+            summary.innerHTML = '';
+
+            // Calculate summary
+            const counts = {
+                'Not Seen': 0,
+                'Seen': 0,
+                'Replied': 0
+            };
+
+            resultsData.forEach(result => {
+                if (counts.hasOwnProperty(result.status)) {
+                    counts[result.status]++;
+                }
+            });
+
+            // Display summary
+            summary.innerHTML = `
+                <div class="summary-item not-seen">
+                    <div class="count">${counts['Not Seen']}</div>
+                    <div class="label">Not Seen</div>
+                </div>
+                <div class="summary-item seen">
+                    <div class="count">${counts['Seen']}</div>
+                    <div class="label">Seen</div>
+                </div>
+                <div class="summary-item replied">
+                    <div class="count">${counts['Replied']}</div>
+                    <div class="label">Replied</div>
+                </div>
+            `;
+
+            // Display table rows
+            resultsData.forEach(result => {
+                const row = document.createElement('tr');
+
+                const statusClass = result.status.toLowerCase().replace(' ', '-');
+                const replyPreview = result.reply_text ? result.reply_text : '-';
+
+                row.innerHTML = `
+                    <td>@${result.username}</td>
+                    <td><span class="status-badge ${statusClass}">${result.status}</span></td>
+                    <td>${result.timestamp || '-'}</td>
+                    <td><span class="reply-text">${replyPreview}</span></td>
+                `;
+
+                resultsTable.appendChild(row);
+            });
+
+            results.classList.add('active');
+        }
+    </script>
+</body>
+</html>

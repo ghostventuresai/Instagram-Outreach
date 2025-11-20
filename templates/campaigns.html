@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Manager - Instagram Outreach</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .campaigns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .campaign-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .campaign-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .campaign-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .campaign-status.active {
+            background: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+
+        .campaign-status.inactive {
+            background: #95a5a6;
+        }
+
+        .campaign-header {
+            margin-bottom: 15px;
+        }
+
+        .campaign-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            padding-right: 30px;
+        }
+
+        .campaign-description {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            min-height: 42px;
+        }
+
+        .campaign-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+            padding: 15px 0;
+            border-top: 1px solid #ecf0f1;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .campaign-meta {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 15px;
+        }
+
+        .campaign-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h2 {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-bar label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Campaign Manager</h1>
+            <div class="header-actions">
+                <div class="nav-links">
+                    <a href="/" class="btn btn-secondary">Dashboard</a>
+                    <a href="/outreach" class="btn btn-secondary">Outreach</a>
+                </div>
+                <a href="/campaigns/editor" class="btn btn-primary">+ New Campaign</a>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div id="loadingState" class="loading">
+            Loading campaigns...
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h2>No Campaigns Yet</h2>
+            <p>Create your first campaign to start organizing your Instagram outreach with multi-message sequences</p>
+            <a href="/campaigns/editor" class="btn btn-primary">Create Your First Campaign</a>
+        </div>
+
+        <div id="campaignsGrid" class="campaigns-grid" style="display: none;">
+            <!-- Campaign cards will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        let allCampaigns = [];
+
+        // Load campaigns on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCampaigns();
+        });
+
+        async function loadCampaigns() {
+            try {
+                const response = await fetch('/api/campaigns');
+                const data = await response.json();
+
+                if (data.success) {
+                    allCampaigns = data.campaigns;
+                    renderCampaigns();
+                } else {
+                    showError('Failed to load campaigns');
+                }
+            } catch (error) {
+                showError('Error loading campaigns: ' + error.message);
+            }
+        }
+
+        function renderCampaigns() {
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const campaignsGrid = document.getElementById('campaignsGrid');
+
+            // Hide loading
+            loadingState.style.display = 'none';
+
+            // Show empty state or grid
+            if (allCampaigns.length === 0) {
+                emptyState.style.display = 'block';
+                campaignsGrid.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                campaignsGrid.style.display = 'grid';
+                campaignsGrid.innerHTML = allCampaigns.map(campaign => createCampaignCard(campaign)).join('');
+            }
+        }
+
+        function createCampaignCard(campaign) {
+            const stats = campaign.stats || { total_sent: 0, total_success: 0, total_failed: 0 };
+            const messageCount = campaign.messages ? campaign.messages.length : 0;
+            const updatedAt = formatDate(campaign.updated_at);
+
+            return `
+                <div class="campaign-card">
+                    <div class="campaign-header">
+                        <div class="campaign-name">${escapeHtml(campaign.campaign_name)}</div>
+                        <div class="campaign-description">${escapeHtml(campaign.description || 'No description')}</div>
+                    </div>
+                    <div class="campaign-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Messages</div>
+                            <div class="stat-value">${messageCount}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Sent</div>
+                            <div class="stat-value">${stats.total_sent}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Success</div>
+                            <div class="stat-value">${stats.total_success}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Failed</div>
+                            <div class="stat-value">${stats.total_failed}</div>
+                        </div>
+                    </div>
+                    <div class="campaign-meta">
+                        Last updated: ${updatedAt}
+                    </div>
+                    <div class="campaign-actions">
+                        <button class="btn btn-primary btn-small" onclick="editCampaign('${campaign.campaign_id}')">Edit</button>
+                        <button class="btn btn-secondary btn-small" onclick="duplicateCampaign('${campaign.campaign_id}')">Duplicate</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteCampaign('${campaign.campaign_id}', '${escapeHtml(campaign.campaign_name)}')">Delete</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function editCampaign(campaignId) {
+            window.location.href = `/campaigns/editor?id=${campaignId}`;
+        }
+
+        async function duplicateCampaign(campaignId) {
+            try {
+                const response = await fetch(`/api/campaigns/${campaignId}/duplicate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    await loadCampaigns();
+                    showSuccess('Campaign duplicated successfully');
+                } else {
+                    showError('Failed to duplicate campaign: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                showError('Error duplicating campaign: ' + error.message);
+            }
+        }
+
+        async function deleteCampaign(campaignId, campaignName) {
+            if (!confirm(`Are you sure you want to delete "${campaignName}"? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/campaigns/${campaignId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    await loadCampaigns();
+                    showSuccess('Campaign deleted successfully');
+                } else {
+                    showError('Failed to delete campaign: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                showError('Error deleting campaign: ' + error.message);
+            }
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Never';
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+            setTimeout(() => {
+                errorDiv.classList.remove('active');
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            // Create success notification (temporary)
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #27ae60; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); z-index: 1000;';
+            successDiv.textContent = message;
+            document.body.appendChild(successDiv);
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

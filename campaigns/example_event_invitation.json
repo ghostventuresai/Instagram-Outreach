@@ -1,0 +1,54 @@
+{
+  "campaign_id": "example_event_invitation",
+  "campaign_name": "Event Invitation Campaign",
+  "description": "Campaign for inviting people to events, workshops, or webinars",
+  "created_at": "2024-01-01T00:00:00.000000Z",
+  "updated_at": "2024-01-01T00:00:00.000000Z",
+  "active": true,
+  "messages": [
+    {
+      "body": "Hi {{name}}! Noticed you're interested in {{interest_area}}. We're hosting a free {{event_type}} on {{event_date}} that I think you'd really enjoy. It's about {{event_topic}} - would you like the details?",
+      "delay_after_previous": 0,
+      "message_id": "msg_1",
+      "message_type": "intro",
+      "sequence_number": 1,
+      "subject": "Event Invitation"
+    },
+    {
+      "body": "Hey {{name}}, just a friendly reminder about the {{event_type}} on {{event_date}}! We have {{spots_left}} spots remaining. Here's the registration link if you're interested: {{registration_link}}",
+      "delay_after_previous": 24,
+      "message_id": "msg_2",
+      "message_type": "follow_up",
+      "sequence_number": 2,
+      "subject": "Event Reminder"
+    },
+    {
+      "body": "{{name}}, last chance to register for tomorrow's {{event_type}}! We'd love to have you join us. Quick registration: {{registration_link}}",
+      "delay_after_previous": 24,
+      "message_id": "msg_3",
+      "message_type": "follow_up",
+      "sequence_number": 3,
+      "subject": "Final Reminder"
+    }
+  ],
+  "variables": [
+    "name",
+    "interest_area",
+    "event_type",
+    "event_date",
+    "event_topic",
+    "spots_left",
+    "registration_link"
+  ],
+  "rate_limits": {
+    "dm_per_hour": 25,
+    "dm_per_day": 150,
+    "delay_min": 90,
+    "delay_max": 180
+  },
+  "stats": {
+    "total_sent": 0,
+    "total_success": 0,
+    "total_failed": 0
+  }
+}

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Outreach - Bulk DM Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .rate-limits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .rate-limits {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .btn-resume {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .status-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .status-value {
+            color: #333;
+        }
+
+        .status-value.running {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .status-value.paused {
+            color: #f59e0b;
+            font-weight: 600;
+        }
+
+        .status-value.stopped {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .log-container {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 4px 0;
+        }
+
+        .log-entry.success {
+            color: #86efac;
+        }
+
+        .log-entry.error {
+            color: #fca5a5;
+        }
+
+        .log-entry.info {
+            color: #93c5fd;
+        }
+
+        .log-entry.warning {
+            color: #fcd34d;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 8px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📤 Instagram Outreach</h1>
+            <p>Bulk DM sender with rate limiting and real-time progress tracking</p>
+        </div>
+
+        <div class="layout">
+            <!-- Left Column: Configuration -->
+            <div>
+                <div class="card">
+                    <h2>Configuration</h2>
+                    <form id="outreachForm">
+                        <div class="form-group">
+                            <label for="username">Instagram Username</label>
+                            <input type="text" id="username" name="username" required placeholder="your_username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Instagram Password</label>
+                            <input type="password" id="password" name="password" required placeholder="Your password">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="twofa_code">2FA Code (Optional)</label>
+                            <input type="text" id="twofa_code" name="twofa_code" placeholder="Enter 6-digit code if you have 2FA enabled">
+                            <div class="small-text">If your account has 2-factor authentication enabled, enter the 6-digit code from your authenticator app</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="inputMethodOutreach">Contact Source</label>
+                            <select id="inputMethodOutreach" name="inputMethodOutreach" onchange="toggleOutreachInputMethod()">
+                                <option value="file">Upload CSV/Excel File</option>
+                                <option value="sheets">Google Sheets URL</option>
+                                <option value="gdrive">Browse Google Drive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="fileInputGroupOutreach">
+                            <label for="file">Upload CSV/Excel File</label>
+                            <input type="file" id="file" name="file" accept=".csv,.xlsx,.xls">
+                            <div class="small-text">File must have an "instagram" column with usernames</div>
+                        </div>
+
+                        <div class="form-group" id="sheetsInputGroupOutreach" style="display: none;">
+                            <label for="sheet_url">Google Sheets URL</label>
+                            <input type="text" id="sheet_url" name="sheet_url" placeholder="https://docs.google.com/spreadsheets/d/...">
+                            <div class="small-text">Sheet must have an "instagram" column with usernames. Must be shared with service account.</div>
+                        </div>
+
+                        <div class="form-group" id="gdriveInputGroupOutreach" style="display: none;">
+                            <label>Browse Google Drive</label>
+                            <div class="gdrive-browser">
+                                <div class="form-group">
+                                    <label for="folderSelectOutreach">Select Folder</label>
+                                    <select id="folderSelectOutreach" onchange="loadGDriveFilesOutreach()">
+                                        <option value="">Loading folders...</option>
+                                    </select>
+                                    <div class="small-text">Choose a folder to browse files</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="fileSelectOutreach">Select File</label>
+                                    <select id="fileSelectOutreach" onchange="selectGDriveFileOutreach()">
+                                        <option value="">First select a folder</option>
+                                    </select>
+                                    <div class="small-text">Select a CSV, Excel, or Google Sheets file</div>
+                                </div>
+
+                                <div id="selectedFileInfoOutreach" style="display: none; padding: 10px; background: #f0f0f0; border-radius: 5px; margin-top: 10px;">
+                                    <strong>Selected:</strong> <span id="selectedFileNameOutreach"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="campaignSelect">Campaign (Optional)</label>
+                            <select id="campaignSelect" name="campaign_id" onchange="loadCampaignDetails()">
+                                <option value="">No Campaign (Single Message)</option>
+                            </select>
+                            <div class="small-text">Select a campaign for multi-message sequences with tracking</div>
+                        </div>
+
+                        <div id="campaignInfo" style="display: none; background: #e8f4f8; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 10px 0; color: #2980b9;">Campaign Details</h4>
+                            <div id="campaignMessagesInfo"></div>
+                            <div id="campaignVariablesInfo" style="margin-top: 10px;"></div>
+                        </div>
+
+                        <div class="form-group" id="messageGroup">
+                            <label for="message">Message Template</label>
+                            <textarea id="message" name="message" required placeholder="Enter your message here..."></textarea>
+                            <div class="small-text">This message will be sent to all recipients</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Rate Limits</label>
+                            <div class="rate-limits">
+                                <div>
+                                    <input type="number" id="dm_per_hour" name="dm_per_hour" value="40" min="1" max="60" required>
+                                    <div class="small-text">DMs per hour</div>
+                                </div>
+                                <div>
+                                    <input type="number" id="dm_per_day" name="dm_per_day" value="150" min="1" max="200" required>
+                                    <div class="small-text">DMs per day</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Delay Between Messages (Random Range)</label>
+                            <div class="rate-limits" style="grid-template-columns: 1fr 1fr;">
+                                <div>
+                                    <input type="number" id="delay_min" name="delay_min" value="90" min="30" max="300" required>
+                                    <div class="small-text">Min delay (seconds)</div>
+                                </div>
+                                <div>
+                                    <input type="number" id="delay_max" name="delay_max" value="180" min="30" max="300" required>
+                                    <div class="small-text">Max delay (seconds)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="startBtn">Start Outreach Campaign</button>
+                    </form>
+
+                    <div class="controls" id="controls" style="display: none;">
+                        <button class="btn-pause" onclick="pauseCampaign()">⏸ Pause</button>
+                        <button class="btn-resume" onclick="resumeCampaign()">▶ Resume</button>
+                        <button class="btn-stop" onclick="stopCampaign()">⏹ Stop</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Status & Logs -->
+            <div>
+                <div class="card">
+                    <h2>Campaign Status</h2>
+
+                    <div class="error-message" id="errorMessage"></div>
+
+                    <div class="status-bar">
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span class="status-value" id="campaignStatus">Not Started</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Progress:</span>
+                            <span class="status-value" id="progressText">0 / 0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Success:</span>
+                            <span class="status-value" id="successCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Failed:</span>
+                            <span class="status-value" id="failedCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Current Target:</span>
+                            <span class="status-value" id="currentTarget">-</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+                    </div>
+
+                    <h2>Activity Log</h2>
+                    <div class="log-container" id="logContainer">
+                        <div class="log-entry info">Waiting to start campaign...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pollInterval = null;
+        let selectedGDriveFileIdOutreach = null;
+        let selectedCampaign = null;
+
+        // Load campaigns on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCampaigns();
+        });
+
+        async function loadCampaigns() {
+            try {
+                const response = await fetch('/api/campaigns?active_only=true');
+                const data = await response.json();
+
+                if (data.success) {
+                    const campaignSelect = document.getElementById('campaignSelect');
+                    const campaigns = data.campaigns;
+
+                    campaigns.forEach(campaign => {
+                        const option = document.createElement('option');
+                        option.value = campaign.campaign_id;
+                        option.textContent = `${campaign.campaign_name} (${campaign.messages.length} messages)`;
+                        campaignSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading campaigns:', error);
+            }
+        }
+
+        async function loadCampaignDetails() {
+            const campaignSelect = document.getElementById('campaignSelect');
+            const campaignId = campaignSelect.value;
+            const campaignInfo = document.getElementById('campaignInfo');
+            const messageGroup = document.getElementById('messageGroup');
+            const messageField = document.getElementById('message');
+
+            if (!campaignId) {
+                // No campaign selected - show single message mode
+                campaignInfo.style.display = 'none';
+                messageGroup.style.display = 'block';
+                messageField.required = true;
+                selectedCampaign = null;
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/campaigns/${campaignId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    selectedCampaign = data.campaign;
+
+                    // Hide single message field when using campaign
+                    messageGroup.style.display = 'none';
+                    messageField.required = false;
+
+                    // Show campaign info
+                    campaignInfo.style.display = 'block';
+
+                    // Display messages
+                    const messagesInfo = document.getElementById('campaignMessagesInfo');
+                    const messages = selectedCampaign.messages;
+                    messagesInfo.innerHTML = `
+                        <strong>${messages.length} Message${messages.length > 1 ? 's' : ''} in sequence:</strong>
+                        <ul style="margin: 5px 0 0 20px; padding: 0;">
+                            ${messages.map((msg, i) => `
+                                <li>Message ${i + 1}: ${msg.body.substring(0, 50)}${msg.body.length > 50 ? '...' : ''}</li>
+                            `).join('')}
+                        </ul>
+                    `;
+
+                    // Display variables
+                    const variablesInfo = document.getElementById('campaignVariablesInfo');
+                    const variables = selectedCampaign.variables || [];
+                    if (variables.length > 0) {
+                        variablesInfo.innerHTML = `
+                            <strong>Variables used:</strong>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px;">
+                                ${variables.map(v => `<span style="background: #fff; padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 600; color: #2980b9;">%${v}%</span>`).join('')}
+                            </div>
+                            <div style="margin-top: 10px; font-size: 12px; color: #555;">Make sure your contact file has columns matching these variable names</div>
+                        `;
+                    } else {
+                        variablesInfo.innerHTML = '<div style="font-size: 12px; color: #555;">No variables in this campaign</div>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading campaign details:', error);
+                showError('Failed to load campaign details: ' + error.message);
+            }
+        }
+
+        function toggleOutreachInputMethod() {
+            const method = document.getElementById('inputMethodOutreach').value;
+            const fileGroup = document.getElementById('fileInputGroupOutreach');
+            const sheetsGroup = document.getElementById('sheetsInputGroupOutreach');
+            const gdriveGroup = document.getElementById('gdriveInputGroupOutreach');
+
+            if (method === 'file') {
+                fileGroup.style.display = 'block';
+                sheetsGroup.style.display = 'none';
+                gdriveGroup.style.display = 'none';
+            } else if (method === 'sheets') {
+                fileGroup.style.display = 'none';
+                sheetsGroup.style.display = 'block';
+                gdriveGroup.style.display = 'none';
+            } else if (method === 'gdrive') {
+                fileGroup.style.display = 'none';
+                sheetsGroup.style.display = 'none';
+                gdriveGroup.style.display = 'block';
+                loadGDriveFoldersOutreach();
+            }
+        }
+
+        async function loadGDriveFoldersOutreach() {
+            const folderSelect = document.getElementById('folderSelectOutreach');
+            const fileSelect = document.getElementById('fileSelectOutreach');
+
+            try {
+                folderSelect.innerHTML = '<option value="">Loading folders...</option>';
+                fileSelect.innerHTML = '<option value="">First select a folder</option>';
+
+                const response = await fetch('/api/gdrive/folders');
+                const data = await response.json();
+
+                if (data.success) {
+                    const folders = data.folders;
+
+                    if (folders.length === 0) {
+                        folderSelect.innerHTML = '<option value="">All Files</option>';
+                    } else {
+                        folderSelect.innerHTML = '<option value="">All Files</option>';
+                        folders.forEach(folder => {
+                            const option = document.createElement('option');
+                            option.value = folder.id;
+                            option.textContent = folder.name;
+                            folderSelect.appendChild(option);
+                        });
+                    }
+
+                    loadGDriveFilesOutreach();
+                } else {
+                    folderSelect.innerHTML = '<option value="">Error loading folders</option>';
+                    showError('Failed to load Google Drive folders: ' + data.error);
+                }
+            } catch (error) {
+                folderSelect.innerHTML = '<option value="">Error loading folders</option>';
+                showError('Error loading folders: ' + error.message);
+            }
+        }
+
+        async function loadGDriveFilesOutreach() {
+            const folderSelect = document.getElementById('folderSelectOutreach');
+            const fileSelect = document.getElementById('fileSelectOutreach');
+            const folderId = folderSelect.value;
+
+            try {
+                fileSelect.innerHTML = '<option value="">Loading files...</option>';
+
+                const url = folderId ? `/api/gdrive/files?folder_id=${folderId}` : '/api/gdrive/files';
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.success) {
+                    const files = data.files;
+
+                    if (files.length === 0) {
+                        fileSelect.innerHTML = '<option value="">No files found</option>';
+                    } else {
+                        fileSelect.innerHTML = '<option value="">Select a file...</option>';
+                        files.forEach(file => {
+                            const option = document.createElement('option');
+                            option.value = file.id;
+
+                            let typeIndicator = '';
+                            if (file.mimeType === 'application/vnd.google-apps.spreadsheet') {
+                                typeIndicator = '📊 ';
+                            } else if (file.mimeType === 'text/csv') {
+                                typeIndicator = '📄 ';
+                            } else {
+                                typeIndicator = '📑 ';
+                            }
+
+                            option.textContent = typeIndicator + file.name;
+                            fileSelect.appendChild(option);
+                        });
+                    }
+
+                    selectedGDriveFileIdOutreach = null;
+                    document.getElementById('selectedFileInfoOutreach').style.display = 'none';
+                } else {
+                    fileSelect.innerHTML = '<option value="">Error loading files</option>';
+                    showError('Failed to load files: ' + data.error);
+                }
+            } catch (error) {
+                fileSelect.innerHTML = '<option value="">Error loading files</option>';
+                showError('Error loading files: ' + error.message);
+            }
+        }
+
+        async function selectGDriveFileOutreach() {
+            const fileSelect = document.getElementById('fileSelectOutreach');
+            const fileId = fileSelect.value;
+            const fileName = fileSelect.options[fileSelect.selectedIndex].text;
+
+            if (!fileId) {
+                selectedGDriveFileIdOutreach = null;
+                document.getElementById('selectedFileInfoOutreach').style.display = 'none';
+                return;
+            }
+
+            selectedGDriveFileIdOutreach = fileId;
+            document.getElementById('selectedFileNameOutreach').textContent = fileName;
+            document.getElementById('selectedFileInfoOutreach').style.display = 'block';
+        }
+
+        document.getElementById('outreachForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const startBtn = document.getElementById('startBtn');
+            const controls = document.getElementById('controls');
+            const errorMessage = document.getElementById('errorMessage');
+
+            errorMessage.classList.remove('active');
+            startBtn.disabled = true;
+
+            const inputMethod = document.getElementById('inputMethodOutreach').value;
+            const fileInput = document.getElementById('file');
+            const sheetUrl = document.getElementById('sheet_url').value;
+
+            // Validate based on input method
+            if (inputMethod === 'file' && !fileInput.files[0]) {
+                errorMessage.textContent = 'Error: Please upload a file';
+                errorMessage.classList.add('active');
+                startBtn.disabled = false;
+                return;
+            }
+
+            if (inputMethod === 'sheets' && !sheetUrl) {
+                errorMessage.textContent = 'Error: Please enter a Google Sheets URL';
+                errorMessage.classList.add('active');
+                startBtn.disabled = false;
+                return;
+            }
+
+            if (inputMethod === 'gdrive' && !selectedGDriveFileIdOutreach) {
+                errorMessage.textContent = 'Error: Please select a file from Google Drive';
+                errorMessage.classList.add('active');
+                startBtn.disabled = false;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('username', document.getElementById('username').value);
+            formData.append('password', document.getElementById('password').value);
+            const twofaCode = document.getElementById('twofa_code').value;
+            if (twofaCode) {
+                formData.append('twofa_code', twofaCode);
+            }
+
+            // Handle different input methods
+            if (inputMethod === 'file') {
+                formData.append('file', fileInput.files[0]);
+            } else if (inputMethod === 'sheets') {
+                formData.append('sheet_url', sheetUrl);
+            } else if (inputMethod === 'gdrive') {
+                // Pass file_id directly - backend will handle all file types
+                formData.append('sheet_url', selectedGDriveFileIdOutreach);
+            }
+
+            // Add campaign_id if campaign is selected
+            const campaignId = document.getElementById('campaignSelect').value;
+            if (campaignId) {
+                formData.append('campaign_id', campaignId);
+            } else {
+                // Only add message if no campaign selected
+                formData.append('message', document.getElementById('message').value);
+            }
+
+            formData.append('dm_per_hour', document.getElementById('dm_per_hour').value);
+            formData.append('dm_per_day', document.getElementById('dm_per_day').value);
+            formData.append('delay_min', document.getElementById('delay_min').value);
+            formData.append('delay_max', document.getElementById('delay_max').value);
+
+            try {
+                const response = await fetch('/start_outreach', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    controls.style.display = 'grid';
+                    startPolling();
+                    addLog('Campaign started successfully!', 'success');
+                } else {
+                    errorMessage.textContent = 'Error: ' + data.error;
+                    errorMessage.classList.add('active');
+                    startBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Full error:', error);
+                errorMessage.textContent = 'Error: ' + error.message;
+                errorMessage.classList.add('active');
+                startBtn.disabled = false;
+            }
+        });
+
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(updateStatus, 1000);
+        }
+
+        function stopPolling() {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+        }
+
+        async function updateStatus() {
+            try {
+                const response = await fetch('/outreach_status');
+                const data = await response.json();
+
+                // Update status display
+                const statusEl = document.getElementById('campaignStatus');
+                statusEl.textContent = data.status;
+                statusEl.className = 'status-value ' + data.status.toLowerCase();
+
+                document.getElementById('progressText').textContent = `${data.sent} / ${data.total}`;
+                document.getElementById('successCount').textContent = data.success;
+                document.getElementById('failedCount').textContent = data.failed;
+                document.getElementById('currentTarget').textContent = data.current_target || '-';
+
+                // Update progress bar
+                const percentage = data.total > 0 ? Math.round((data.sent / data.total) * 100) : 0;
+                const progressFill = document.getElementById('progressFill');
+                progressFill.style.width = percentage + '%';
+                progressFill.textContent = percentage + '%';
+
+                // Update logs
+                if (data.logs && data.logs.length > 0) {
+                    const logContainer = document.getElementById('logContainer');
+                    data.logs.forEach(log => {
+                        addLog(log.message, log.type);
+                    });
+                }
+
+                // Stop polling if campaign is finished
+                if (data.status === 'Stopped' || data.status === 'Completed') {
+                    stopPolling();
+                    document.getElementById('controls').style.display = 'none';
+                    document.getElementById('startBtn').disabled = false;
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + type;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        async function pauseCampaign() {
+            const response = await fetch('/pause_outreach', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                addLog('Campaign paused', 'warning');
+            }
+        }
+
+        async function resumeCampaign() {
+            const response = await fetch('/resume_outreach', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                addLog('Campaign resumed', 'success');
+                startPolling();
+            }
+        }
+
+        async function stopCampaign() {
+            const response = await fetch('/stop_outreach', { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                addLog('Campaign stopped', 'error');
+                stopPolling();
+                document.getElementById('controls').style.display = 'none';
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

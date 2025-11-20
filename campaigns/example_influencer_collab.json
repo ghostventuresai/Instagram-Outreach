@@ -1,0 +1,44 @@
+{
+  "campaign_id": "example_influencer_collab",
+  "campaign_name": "Influencer Collaboration Campaign",
+  "description": "Outreach campaign for connecting with influencers for brand collaborations",
+  "created_at": "2024-01-01T00:00:00.000000Z",
+  "updated_at": "2024-01-01T00:00:00.000000Z",
+  "active": true,
+  "messages": [
+    {
+      "body": "Hey {{name}}! Love your content about {{niche}}. Your recent post about {{recent_topic}} really resonated with our audience. We're looking for authentic creators to partner with. Interested in a collaboration?",
+      "delay_after_previous": 0,
+      "message_id": "msg_1",
+      "message_type": "intro",
+      "sequence_number": 1,
+      "subject": "Collaboration Opportunity"
+    },
+    {
+      "body": "Hi {{name}}, hope you're having a great week! Just wanted to follow up on my collaboration proposal. We typically offer {{followers_count}}-level creators like you a package worth ${{estimated_value}}. Would love to discuss details if you're interested!",
+      "delay_after_previous": 48,
+      "message_id": "msg_2",
+      "message_type": "follow_up",
+      "sequence_number": 2,
+      "subject": "Following up"
+    }
+  ],
+  "variables": [
+    "name",
+    "niche",
+    "recent_topic",
+    "followers_count",
+    "estimated_value"
+  ],
+  "rate_limits": {
+    "dm_per_hour": 15,
+    "dm_per_day": 75,
+    "delay_min": 180,
+    "delay_max": 360
+  },
+  "stats": {
+    "total_sent": 0,
+    "total_success": 0,
+    "total_failed": 0
+  }
+}
