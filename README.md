@@ -180,6 +180,8 @@ instagram-outreach/
 
 ## Safety & Best Practices
 
+Instagram actively monitors for automated behavior. Follow these guidelines to protect your account from restrictions, action blocks, or permanent bans.
+
 ### Rate Limiting
 - Start with conservative limits (10-20 DMs per hour)
 - Gradually increase based on account age and activity
@@ -189,13 +191,88 @@ instagram-outreach/
 - Warm up new accounts slowly over 2-3 weeks
 - Mix automated outreach with manual activity
 - Monitor for action blocks or restrictions
-- Use multiple accounts for large campaigns
+
+### Proxy Usage (Highly Recommended)
+
+#### Why Use Proxies?
+- Prevents Instagram from linking multiple accounts to the same IP
+- Reduces risk of all accounts being banned simultaneously
+- Masks your location and makes activity appear more natural
+- Essential for running multiple accounts safely
+
+#### Proxy Recommendations
+**1. Residential Proxies (STRONGLY RECOMMENDED)**
+- Use high-quality residential proxies from reputable providers
+- Avoid datacenter proxies - Instagram detects and flags them
+- Providers: Bright Data, Smartproxy, Soax, Proxy-Seller
+
+**2. One Account Per IP**
+- NEVER use the same IP for multiple Instagram accounts
+- Each account should have a dedicated proxy/IP address
+- Keep IP consistent per account (don't rotate IPs for same account)
+
+**3. Configuration**
+- Configure proxy in your Instagram client settings
+- Test proxy connection before running campaigns
+- Monitor proxy health and rotate if needed
+- Use proxies from the same country as your account's registered location
+
+### Account Warming Strategy
+
+- Browse feed for 5-10 minutes
+- Like 10-20 posts manually
+- Follow 5-10 accounts
+- Comment on 2-3 posts
+- View 5-10 stories
+- Continue manual activity
+- Gradually increase by 3-5 DMs every 2-3 days
+- Never go from 0 to high volume instantly
+
+### Multi-Account Strategy
+
+If running large campaigns across multiple accounts:
+
+**1. Account Separation**
+- Use different proxies for each account
+- Different email addresses
+- Different phone numbers for verification
+- Don't follow same accounts across profiles
+
+**2. Stagger Activity**
+- Don't run all accounts simultaneously
+- Randomize start times
+- Different daily volumes per account
+
+### Monitoring & Response
+
+**1. Daily Checks**
+- Monitor for action blocks or warnings
+- Check email for Instagram notifications
+- Verify messages are being delivered
+- Track reply rates (low rates may indicate shadow ban)
+
+**2. If You Get Action Blocked**
+- STOP all automation immediately
+- Wait 24-48 hours before any activity
+- Resume at 50% previous volume
+- Increase manual activity
+- Consider it a warning - adjust strategy
 
 ### Message Personalization
-- Always personalize messages with recipient data
+- **Always personalize** messages with recipient data (name, company, etc.)
 - Avoid generic, spam-like content
 - Keep messages conversational and authentic
 - Test different message variations
+
+### Recommended Configuration Example
+
+For a 3-month-old account:
+```env
+DM_PER_HOUR=15
+DM_PER_DAY=50
+DELAY_BETWEEN_DMS=180  # 3 minutes
+```
+Can increase with time and experiment
 
 ## Troubleshooting
 
